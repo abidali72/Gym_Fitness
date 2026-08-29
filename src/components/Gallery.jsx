@@ -31,6 +31,22 @@ function Gallery() {
     }
   }
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault()
+      setSliderPos((prev) => Math.max(0, prev - 5))
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      setSliderPos((prev) => Math.min(100, prev + 5))
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      setSliderPos(0)
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      setSliderPos(100)
+    }
+  }
+
   useEffect(() => {
     const handleMouseUp = () => setIsDragging(false)
     window.addEventListener('mouseup', handleMouseUp)
@@ -85,9 +101,9 @@ function Gallery() {
                   position: 'absolute', 
                   top: 0, 
                   left: 0, 
-                  bottom: 0, 
-                  width: `${sliderPos}%`, 
-                  overflow: 'hidden',
+                  right: 0,
+                  bottom: 0,
+                  clipPath: `polygon(0 0, ${sliderPos}% 0, ${sliderPos}% 100%, 0 100%)`,
                   zIndex: 5
                 }}
               >
@@ -96,8 +112,6 @@ function Gallery() {
                   alt="Before Transformation" 
                   className="before-after-img"
                   style={{ 
-                    width: containerRef.current ? containerRef.current.offsetWidth : '500px',
-                    maxWidth: 'none',
                     filter: 'grayscale(1) brightness(0.7) contrast(1.1)' 
                   }} 
                 />
@@ -110,16 +124,23 @@ function Gallery() {
               <div 
                 className="slider-handle"
                 style={{ left: `${sliderPos}%` }}
+                role="slider"
+                tabIndex={0}
+                aria-label="Before and after comparison slider"
+                aria-valuenow={Math.round(sliderPos)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                onKeyDown={handleKeyDown}
               >
                 <div className="slider-button">
-                  <svg viewBox="0 0 24 24">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
                   </svg>
                 </div>
               </div>
             </div>
             <p style={{ fontSize: '13px', fontStyle: 'italic', opacity: 0.7 }}>
-              Drag the slider handle to compare states
+              Drag the slider handle or use arrow keys to compare states
             </p>
           </div>
 
